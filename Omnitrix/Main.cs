@@ -1,10 +1,11 @@
 using BoneLib;
 using BoneLib.BoneMenu;
 using Il2CppSLZ.Marrow.Warehouse;
+using Il2CppSLZ.VRMK;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(Omnitrix.Main), "Omnitrix", "0.2.1", "yoshiboyjk")]
+[assembly: MelonInfo(typeof(Omnitrix.Main), "Omnitrix", "0.3.0", "yoshiboyjk")]
 [assembly: MelonGame("Stress Level Zero", "BONELAB")]
 
 namespace Omnitrix;
@@ -14,13 +15,20 @@ public sealed class Main : MelonMod
     private AvatarSlotStore? _slots;
     private Page? _page;
     private int _selectedSlot = 1;
+    private bool _switchInProgress;
 
     public override void OnInitializeMelon()
     {
         _slots = new AvatarSlotStore();
         Hooking.OnLevelLoaded += OnLevelLoaded;
         Hooking.OnSwitchAvatarPostfix += OnAvatarChanged;
-        LoggerInstance.Msg("Omnitrix initialized; BoneLib hooks registered.");
+        Hooking.OnWarehouseReady += OnWarehouseReady;
+        LoggerInstance.Msg("Omnitrix initialized; BoneLib avatar and warehouse hooks registered.");
+    }
+
+    private void OnWarehouseReady()
+    {
+        LoggerInstance.Msg("Marrow AssetWarehouse is ready; avatar crate loading is available.");
     }
 
     private void OnLevelLoaded(LevelInfo info)
@@ -29,24 +37,27 @@ public sealed class Main : MelonMod
         catch (Exception ex) { LoggerInstance.Error($"BoneMenu setup failed: {ex}"); }
     }
 
-    private void OnAvatarChanged(Il2CppSLZ.VRMK.Avatar avatar)
+    private void OnAvatarChanged(Avatar avatar)
     {
-        LoggerInstance.Msg("Avatar switch detected through BoneLib.");
+        LoggerInstance.Msg("BONELAB avatar switch completed.");
     }
 
     private void BuildMenu()
     {
         if (_page != null) return;
         _page = Page.Root.CreatePage("Omnitrix", Color.green, maxElements: 10);
+
         for (var i = 1; i <= AvatarSlotStore.SlotCount; i++)
         {
             var slot = i;
             _page.CreateFunction($"Save current avatar to slot {slot}", Color.green, () => SaveCurrentAvatar(slot));
         }
-        _page.CreateFunction("Previous slot", Color.white, () => SelectSlot(-1));
-        _page.CreateFunction("Next slot", Color.white, () => SelectSlot(1));
-        _page.CreateFunction("Selected slot: 1 (switching not wired yet)", Color.yellow, () => LogSelectedSlot());
-        LoggerInstance.Msg("BoneMenu page created: BoneMenu > Omnitrix.");
+
+        _page.CreateFunction("Previous alien", Color.white, () => SelectSlot(-1));
+        _page.CreateFunction("Next alien", Color.white, () => SelectSlot(1));
+        _page.CreateFunction("Transform into selected alien", Color.green, TransformSelected);
+        _page.CreateFunction("Show selected slot", Color.yellow, LogSelectedSlot);
+        LoggerInstance.Msg("BoneMenu > Omnitrix ready. BoneMenu is configuration/testing only; physical watch controls are a later milestone.");
     }
 
     private void SaveCurrentAvatar(int slot)
@@ -54,16 +65,11 @@ public sealed class Main : MelonMod
         try
         {
             var rig = Player.RigManager;
-            if (rig == null || rig._avatarCrate == null)
-            {
-                LoggerInstance.Warning("Cannot save: player avatar crate is not ready.");
-                return;
-            }
-
-            var barcode = ((ScannableReference)rig._avatarCrate).Barcode.ID;
+            var crateRef = rig?.AvatarCrate;
+            var barcode = crateRef?.Barcode?.ID;
             if (string.IsNullOrWhiteSpace(barcode))
             {
-                LoggerInstance.Warning("Cannot save: current avatar has no barcode.");
+                LoggerInstance.Warning("Cannot save: current avatar crate barcode is unavailable.");
                 return;
             }
 
@@ -84,6 +90,55 @@ public sealed class Main : MelonMod
 
     private void LogSelectedSlot()
     {
-        LoggerInstance.Msg($"Selected slot {_selectedSlot}: {_slots!.Get(_selectedSlot) ?? "(empty)"}. Avatar switching is not implemented yet.");
+        LoggerInstance.Msg($"Selected slot {_selectedSlot}: {_slots!.Get(_selectedSlot) ?? "(empty)"}");
+    }
+
+    private void TransformSelected()
+    {
+        if (_switchInProgress)
+        {
+            LoggerInstance.Warning("An avatar transformation is already in progress.");
+            return;
+        }
+
+        var barcode = _slots!.Get(_selectedSlot);
+        if (string.IsNullOrWhiteSpace(barcode))
+        {
+            LoggerInstance.Warning($"Omnitrix slot {_selectedSlot} is empty.");
+            return;
+        }
+
+        try
+        {
+            var rig = Player.RigManager;
+            if (rig == null)
+            {
+                LoggerInstance.Warning("Cannot transform: player rig is not ready.");
+                return;
+            }
+
+            var crate = AssetWarehouse.Instance.GetCrate<AvatarCrate>(barcode);
+            if (crate == null)
+            {
+                LoggerInstance.Warning($"Avatar crate not found for barcode: {barcode}");
+                return;
+            }
+
+            _switchInProgress = true;
+            LoggerInstance.Msg($"Loading avatar for Omnitrix slot {_selectedSlot}: {barcode}");
+            rig.SwapAvatarCrate(crate.Barcode, false, success =>
+            {
+                _switchInProgress = false;
+                if (success)
+                    LoggerInstance.Msg($"Transformation complete: Omnitrix slot {_selectedSlot}.");
+                else
+                    LoggerInstance.Error($"BONELAB failed to switch to avatar in Omnitrix slot {_selectedSlot}.");
+            });
+        }
+        catch (Exception ex)
+        {
+            _switchInProgress = false;
+            LoggerInstance.Error($"Transformation failed for slot {_selectedSlot}: {ex}");
+        }
     }
 }
