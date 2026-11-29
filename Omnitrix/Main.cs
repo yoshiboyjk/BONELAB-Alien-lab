@@ -117,7 +117,8 @@ public sealed class Main : MelonMod
                 return;
             }
 
-            var crate = AssetWarehouse.Instance.GetCrate<AvatarCrate>(barcode);
+            AvatarCrate crate = null;
+            if (!AssetWarehouse.Instance.TryGetCrate<AvatarCrate>(new Barcode(barcode), ref crate))
             if (crate == null)
             {
                 LoggerInstance.Warning($"Avatar crate not found for barcode: {barcode}");
