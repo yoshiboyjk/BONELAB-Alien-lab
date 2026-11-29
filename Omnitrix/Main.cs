@@ -1,11 +1,10 @@
 using BoneLib;
 using BoneLib.BoneMenu;
 using Il2CppSLZ.Marrow.Warehouse;
-using Il2CppSLZ.VRMK;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(Omnitrix.Main), "Omnitrix", "0.3.0", "yoshiboyjk")]
+[assembly: MelonInfo(typeof(Omnitrix.Main), "Omnitrix", "0.3.1", "yoshiboyjk")]
 [assembly: MelonGame("Stress Level Zero", "BONELAB")]
 
 namespace Omnitrix;
@@ -37,7 +36,7 @@ public sealed class Main : MelonMod
         catch (Exception ex) { LoggerInstance.Error($"BoneMenu setup failed: {ex}"); }
     }
 
-    private void OnAvatarChanged(Avatar avatar)
+    private void OnAvatarChanged(Il2CppSLZ.VRMK.Avatar avatar)
     {
         LoggerInstance.Msg("BONELAB avatar switch completed.");
     }
@@ -101,10 +100,11 @@ public sealed class Main : MelonMod
             return;
         }
 
-        var barcode = _slots!.Get(_selectedSlot);
+        var slot = _selectedSlot;
+        var barcode = _slots!.Get(slot);
         if (string.IsNullOrWhiteSpace(barcode))
         {
-            LoggerInstance.Warning($"Omnitrix slot {_selectedSlot} is empty.");
+            LoggerInstance.Warning($"Omnitrix slot {slot} is empty.");
             return;
         }
 
@@ -125,20 +125,20 @@ public sealed class Main : MelonMod
             }
 
             _switchInProgress = true;
-            LoggerInstance.Msg($"Loading avatar for Omnitrix slot {_selectedSlot}: {barcode}");
+            LoggerInstance.Msg($"Loading avatar for Omnitrix slot {slot}: {barcode}");
             rig.SwapAvatarCrate(crate.Barcode, false, success =>
             {
                 _switchInProgress = false;
                 if (success)
-                    LoggerInstance.Msg($"Transformation complete: Omnitrix slot {_selectedSlot}.");
+                    LoggerInstance.Msg($"Transformation complete: Omnitrix slot {slot}.");
                 else
-                    LoggerInstance.Error($"BONELAB failed to switch to avatar in Omnitrix slot {_selectedSlot}.");
+                    LoggerInstance.Error($"BONELAB failed to switch to avatar in Omnitrix slot {slot}.");
             });
         }
         catch (Exception ex)
         {
             _switchInProgress = false;
-            LoggerInstance.Error($"Transformation failed for slot {_selectedSlot}: {ex}");
+            LoggerInstance.Error($"Transformation failed for slot {slot}: {ex}");
         }
     }
 }
