@@ -1,20 +1,18 @@
 # BONELAB Alien Lab — Omnitrix
 
-Patch 6 MelonLoader code-mod project. Target: .NET 6 / MelonLoader 0.6.6+.
+Patch 6 MelonLoader mod targeting .NET 6, MelonLoader 0.6.6, and BoneLib 3.2.2.
 
-## Current status
+## Current implementation milestone
 
-This first bootstrap establishes a real MelonLoader assembly and persistent ten-slot data storage. It is **not yet the complete Omnitrix**: avatar-menu assignment, BoneLib integration, avatar switching, wrist UI, input handling, and transformation effects still require implementation and in-game testing.
+The current source includes:
+- Persistent storage for ten avatar slots in MelonLoader's UserData directory.
+- BoneMenu setup actions to save the currently equipped avatar into each slot.
+- Previous/next slot selection and a command to transform into the selected saved avatar using BONELAB's avatar crate/AssetWarehouse path.
 
-## Build
+BoneMenu is currently the setup and first-test interface. The physical wrist-mounted Omnitrix, rotating dial interaction, hand-slap impact detection, and transformation visual/audio polish are not implemented yet. This build must pass GitHub Actions compilation and then be tested in BONELAB before it can be called working.
+
+## Build and install
 
 GitHub Actions builds on pushes to `main` and on pull requests. Open **Actions → Build Omnitrix → latest run → Artifacts** to download `Omnitrix.dll`.
 
-Install the DLL in the BONELAB game's `Mods` folder (not `Plugins`). The Patch 6 game libraries are provided by the `Bonelab.GameLibs.Steam 6.0.0` NuGet package.
-
-## Slot data
-
-The bootstrap reserves ten slots and stores avatar barcodes in:
-`%LOCALAPPDATA%/BONELAB/UserData/Omnitrix/slots.json`
-
-No avatar barcode is populated until the avatar menu integration is implemented.
+Place the DLL in BONELAB's `Mods` folder (not `Plugins`). The build targets Patch 6 using `Bonelab.GameLibs.Steam 6.0.0`.
