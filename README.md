@@ -16,3 +16,6 @@ BoneMenu is currently the setup and first-test interface. The physical wrist-mou
 GitHub Actions builds on pushes to `main` and on pull requests. Open **Actions → Build Omnitrix → latest run → Artifacts** to download `Omnitrix.dll`.
 
 Place the DLL in BONELAB's `Mods` folder (not `Plugins`). The build targets Patch 6 using `Bonelab.GameLibs.Steam 6.0.0`.
+
+
+Build fix: qualified the BONELAB avatar type in the BoneLib avatar-switch hook to avoid the UnityEngine.Avatar name collision.
