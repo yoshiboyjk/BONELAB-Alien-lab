@@ -12,4 +12,10 @@
     <PackageReference Include="LavaGang.MelonLoader" Version="0.6.6" />
     <PackageReference Include="Bonelab.GameLibs.Steam" Version="6.0.0" />
   </ItemGroup>
+  <ItemGroup>
+    <Reference Include="BoneLib">
+      <HintPath>../lib/BoneLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
 </Project>
