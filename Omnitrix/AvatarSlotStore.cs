@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MelonLoader;
+using MelonLoader.Utils;
 
 namespace Omnitrix;
 
@@ -12,9 +13,7 @@ public sealed class AvatarSlotStore
 
     public AvatarSlotStore()
     {
-        var directory = Path.Combine(
-            MelonEnvironment.UserDataDirectory,
-            "Omnitrix");
+        var directory = Path.Combine(MelonEnvironment.UserDataDirectory, "Omnitrix");
         Directory.CreateDirectory(directory);
         _filePath = Path.Combine(directory, "slots.json");
         Load();
