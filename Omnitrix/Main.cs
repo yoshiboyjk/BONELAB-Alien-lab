@@ -117,8 +117,8 @@ public sealed class Main : MelonMod
                 return;
             }
 
-            AvatarCrate crate = null;
-            if (!AssetWarehouse.Instance.TryGetCrate<AvatarCrate>(new Barcode(barcode), ref crate) || crate == null)
+            AvatarCrate crate = null!;
+            if (!AssetWarehouse.Instance.TryGetCrate<AvatarCrate>(new Barcode(barcode), out crate) || crate == null)
             {
                 LoggerInstance.Warning($"Avatar crate not found for barcode: {barcode}");
                 return;
@@ -126,14 +126,9 @@ public sealed class Main : MelonMod
 
             _switchInProgress = true;
             LoggerInstance.Msg($"Loading avatar for Omnitrix slot {slot}: {barcode}");
-            rig.SwapAvatarCrate(crate.Barcode, false, success =>
-            {
-                _switchInProgress = false;
-                if (success)
-                    LoggerInstance.Msg($"Transformation complete: Omnitrix slot {slot}.");
-                else
-                    LoggerInstance.Error($"BONELAB failed to switch to avatar in Omnitrix slot {slot}.");
-            });
+            rig.SwapAvatarCrate(crate.Barcode, false, null);
+            _switchInProgress = false;
+            LoggerInstance.Msg($"Avatar swap requested for Omnitrix slot {slot}.");
         }
         catch (Exception ex)
         {
