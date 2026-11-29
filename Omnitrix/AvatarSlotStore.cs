@@ -13,8 +13,8 @@ public sealed class AvatarSlotStore
     public AvatarSlotStore()
     {
         var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "BONELAB", "UserData", "Omnitrix");
+            MelonEnvironment.UserDataDirectory,
+            "Omnitrix");
         Directory.CreateDirectory(directory);
         _filePath = Path.Combine(directory, "slots.json");
         Load();
