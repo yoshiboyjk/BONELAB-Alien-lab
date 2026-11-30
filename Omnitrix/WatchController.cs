@@ -62,7 +62,7 @@ internal sealed class WatchController
         body.transform.SetParent(_root.transform, false);
         body.transform.localScale = new Vector3(0.105f, 0.026f, 0.13f);
         _bodyRenderer = body.GetComponent<Renderer>();
-        UnityEngine.Object.Destroy(body.GetComponent<Collider>());
+        UnityEngine.UnityEngine.Object.Destroy(body.GetComponent<Collider>());
 
         var bezel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         bezel.name = "Omnitrix_Bezel";
@@ -71,7 +71,7 @@ internal sealed class WatchController
         bezel.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         bezel.transform.localScale = new Vector3(0.078f, 0.009f, 0.078f);
         _dialRenderer = bezel.GetComponent<Renderer>();
-        UnityEngine.Object.Destroy(bezel.GetComponent<Collider>());
+        UnityEngine.UnityEngine.Object.Destroy(bezel.GetComponent<Collider>());
 
         var dial = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         dial.name = "Omnitrix_Rotating_Dial";
@@ -80,7 +80,7 @@ internal sealed class WatchController
         dial.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
         dial.transform.localScale = new Vector3(0.058f, 0.006f, 0.058f);
         _dial = dial.transform;
-        UnityEngine.Object.Destroy(dial.GetComponent<Collider>());
+        UnityEngine.UnityEngine.Object.Destroy(dial.GetComponent<Collider>());
 
         var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
         marker.name = "Omnitrix_Dial_Marker";
@@ -88,7 +88,7 @@ internal sealed class WatchController
         marker.transform.localPosition = new Vector3(0f, 0.8f, 0f);
         marker.transform.localScale = new Vector3(0.12f, 0.12f, 0.12f);
         marker.GetComponent<Renderer>().material.color = Color.white;
-        UnityEngine.Object.Destroy(marker.GetComponent<Collider>());
+        UnityEngine.UnityEngine.Object.Destroy(marker.GetComponent<Collider>());
 
         var textObject = new GameObject("Omnitrix_Slot_Display");
         textObject.transform.SetParent(_root.transform, false);
@@ -162,7 +162,7 @@ internal sealed class WatchController
 
     public void Dispose()
     {
-        if (_root != null) UnityEngine.Object.Destroy(_root);
+        if (_root != null) UnityEngine.UnityEngine.Object.Destroy(_root);
         _root = null;
         _dial = null;
         _label = null;
