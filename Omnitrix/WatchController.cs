@@ -138,8 +138,11 @@ internal sealed class WatchController
         if (_hasLastPosition && now - _lastStrikeTime > 0.8f && distance < 0.105f)
         {
             var speed = Vector3.Distance(rightPosition, _lastRightPosition) / Mathf.Max(Time.deltaTime, 0.001f);
-            if (speed > 1.15f && _transform(_selectedSlot))
+            if (speed > 1.15f)
+            {
                 _lastStrikeTime = now;
+                _transform(_selectedSlot);
+            }
         }
 
         _lastRightPosition = rightPosition;
