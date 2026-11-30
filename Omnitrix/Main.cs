@@ -104,7 +104,8 @@ public sealed class Main : MelonMod
             var rig = Player.RigManager;
             if (rig == null) return false;
 
-            if (!AssetWarehouse.Instance.TryGetCrate<AvatarCrate>(new Barcode(barcode), out var crate) || crate == null)
+            AvatarCrate crate = null!;
+            if (!AssetWarehouse.Instance.TryGetCrate<AvatarCrate>(new Barcode(barcode), out crate) || crate == null)
             {
                 LoggerInstance.Warning($"Avatar crate not found for slot {slot}: {barcode}");
                 return false;
